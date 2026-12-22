@@ -57,9 +57,20 @@ export default function BlogPostPage() {
           ).catch(() => {});
         }
       })
-      .catch(() => {
+      .catch(async () => {
+        // Fallback to mock data
+        console.warn("API not available, using mock blog data");
+        const { getMockBlogBySlug, getMockLatestBlogs } = await import("@/lib/mockBlogData");
+        const mockPost = getMockBlogBySlug(slug);
+        if (!mockPost) {
+          router.push("/blog");
+          setLoading(false);
+          return;
+        }
+        const mockRelated = getMockLatestBlogs(3);
+        setPost(mockPost as any);
+        setRelated(mockRelated.filter((b: any) => b.slug !== slug) as any[]);
         setLoading(false);
-        router.push("/blog");
       });
   }, [slug, router, mounted]);
 

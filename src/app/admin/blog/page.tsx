@@ -383,9 +383,18 @@ export default function AdminBlogPage() {
   const fetchBlogs = async () => {
     setLoading(true);
     try {
-      const raw = await api.get<unknown>("/blog?size=100&sort=createdAt,desc");
-      setBlogs(toArray<BlogPost>(raw));
-    } catch {
+      // Try real API first
+      try {
+        const raw = await api.get<unknown>("/blog?size=100&sort=createdAt,desc");
+        setBlogs(toArray<BlogPost>(raw));
+      } catch (apiError) {
+        // Fallback to mock data
+        console.warn("API not available, using mock data");
+        const { getMockBlogs } = await import("@/lib/mockBlogData");
+        const mockData = getMockBlogs({ size: 100 });
+        setBlogs(mockData.content as BlogPost[]);
+      }
+    } catch (err) {
       toast.error("Failed to load blogs");
       setBlogs([]);
     } finally {

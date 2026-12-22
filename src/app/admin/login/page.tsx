@@ -10,6 +10,7 @@ import { Eye, EyeOff, Loader2, Lock, Mail, GraduationCap } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { mockLogin } from "@/lib/mockAuth";
 
 const loginSchema = z.object({
   email:    z.string().email("Invalid email"),
@@ -29,23 +30,46 @@ export default function AdminLoginPage() {
   const onSubmit = async (data: LoginForm) => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`,
-        {
-          method:  "POST",
-          headers: { "Content-Type": "application/json" },
-          body:    JSON.stringify(data),
-        }
-      );
-      const json = await res.json();
+      // Check if backend is available
+      const isBackendAvailable = process.env.NEXT_PUBLIC_API_BASE_URL && 
+                                 process.env.NEXT_PUBLIC_API_BASE_URL !== "https://aspcs-backend-production.up.railway.app/api/v1";
+      
+      let json: any;
+      
+      if (isBackendAvailable) {
+        // Try real backend
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`,
+            {
+              method:  "POST",
+              headers: { "Content-Type": "application/json" },
+              body:    JSON.stringify(data),
+            }
+          );
+          
+          if (res.headers.get("content-type")?.includes("application/json")) {
+            json = await res.json();
+          } else {
+            throw new Error("Backend not ready");
+          }
 
-      if (!res.ok) throw new Error(json.message || "Login failed");
+          if (!res.ok) throw new Error(json.message || "Login failed");
+        } catch (backendError) {
+          // Backend not ready, use mock
+          console.warn("Backend not available, using mock authentication");
+          json = await mockLogin(data.email, data.password);
+        }
+      } else {
+        // Use mock authentication (Demo mode)
+        json = await mockLogin(data.email, data.password);
+      }
 
       login(json.data.user, json.data.tokens.accessToken);
       toast.success(`Welcome back, ${json.data.user.name}!`);
       router.push(json.data.user.role === "TEACHER" ? "/admin/progress-reports" : "/admin/dashboard");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Login failed");
+      toast.error(err instanceof Error ? err.message : "Invalid email or password");
     } finally {
       setLoading(false);
     }
@@ -143,7 +167,22 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-         
+          {/* Demo Credentials */}
+          <div className="mt-6 rounded-xl border border-brand-gold/20 bg-brand-gold/5 p-4">
+            <p className="mb-2 text-xs font-semibold text-brand-gold">Demo Credentials:</p>
+            <div className="space-y-1.5 text-xs text-white/70">
+              <div>
+                <span className="font-medium text-white/90">Super Admin:</span>
+                <div className="mt-0.5 font-mono">admin@aspcs.patna.ac.in</div>
+                <div className="font-mono">ASPCS@2024#Admin</div>
+              </div>
+              <div className="border-t border-white/10 pt-1.5">
+                <span className="font-medium text-white/90">Editor:</span>
+                <div className="mt-0.5 font-mono">editor@aspcs.patna.ac.in</div>
+                <div className="font-mono">Editor@ASPCS2024</div>
+              </div>
+            </div>
+          </div>
         </div>
       </motion.div>
     </div>

@@ -33,13 +33,22 @@ export default function BlogPage() {
 
   useEffect(() => {
     if (!mounted) return;
-    Promise.all([getPublishedBlogs(0, 50), getFeaturedBlogs()]).then(([all, feat]) => {
-      setBlogs(all);
-      setFeatured(feat);
-      setLoading(false);
-    }).catch(() => {
-      setLoading(false);
-    });
+    Promise.all([getPublishedBlogs(0, 50), getFeaturedBlogs()])
+      .then(([all, feat]) => {
+        setBlogs(all);
+        setFeatured(feat);
+        setLoading(false);
+      })
+      .catch(async () => {
+        // Fallback to mock data
+        console.warn("API not available, using mock blog data");
+        const { getMockPublishedBlogs, getMockFeaturedBlogs } = await import("@/lib/mockBlogData");
+        const mockAll = getMockPublishedBlogs(0, 50);
+        const mockFeat = getMockFeaturedBlogs();
+        setBlogs(mockAll.content as any[]);
+        setFeatured(mockFeat as any[]);
+        setLoading(false);
+      });
   }, [mounted]);
 
   const filtered = blogs.filter((b) => {
