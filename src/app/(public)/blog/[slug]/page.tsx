@@ -16,6 +16,7 @@ import {
   Twitter,
   Linkedin,
   Link2,
+  Star,
 } from "lucide-react";
 import Link from "next/link";
 import { getBlogBySlug, getLatestBlogs, type BlogPost } from "@/lib/publicApi";

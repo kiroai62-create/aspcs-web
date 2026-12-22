@@ -89,47 +89,57 @@ export default function BlogPage() {
           <>
             {/* Featured Posts */}
             {featured.length > 0 && (
-              <div className="mb-10">
-                <h2 className="mb-4 font-display text-lg font-bold text-white">
-                  <span className="text-brand-gold">★</span> Featured Articles
-                </h2>
+              <div className="mb-12">
+                <div className="mb-6 flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-gold/20">
+                    <Star size={16} className="text-brand-gold" fill="currentColor" />
+                  </div>
+                  <h2 className="font-display text-xl font-bold text-white">
+                    Featured Articles
+                  </h2>
+                </div>
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {featured.slice(0, 3).map((post) => (
                     <Link
                       key={post.id}
                       href={`/blog/${post.slug}`}
-                      className="group overflow-hidden rounded-3xl border border-brand-crimson/20 bg-brand-crimson/5 transition-all hover:border-brand-crimson/40 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-crimson/10"
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-brand-crimson/30 bg-gradient-to-br from-brand-crimson/10 to-brand-maroon/5 backdrop-blur-sm transition-all hover:border-brand-crimson/60 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-crimson/20"
                     >
                       {post.coverImage && (
-                        <div className="relative h-48 overflow-hidden">
+                        <div className="relative h-52 w-full flex-shrink-0 overflow-hidden">
                           <img
                             src={post.coverImage}
                             alt={post.title}
-                            className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                           />
-                          <div className="absolute right-3 top-3 rounded-full bg-brand-gold px-3 py-1 text-[10px] font-bold text-brand-black">
-                            FEATURED
+                          <div className="absolute inset-0 bg-gradient-to-t from-brand-black/60 to-transparent" />
+                          <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-brand-gold px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-black shadow-lg">
+                            <Star size={10} fill="currentColor" />
+                            Featured
                           </div>
                         </div>
                       )}
-                      <div className="p-5">
-                        <div className="mb-2 flex items-center gap-2 text-[10px] text-brand-slate">
-                          <span className="rounded-full bg-white/5 px-2 py-0.5">
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-medium text-brand-slate">
+                          <span className="rounded-full bg-white/10 px-2.5 py-0.5 uppercase tracking-wide">
                             {post.category.replace(/_/g, " ")}
                           </span>
-                          <span>·</span>
+                          <span>•</span>
                           <span>{fmt(post.publishedAt || post.createdAt)}</span>
                         </div>
-                        <h3 className="font-display text-base font-bold text-white transition-colors group-hover:text-brand-crimson">
+                        <h3 className="mb-2 font-display text-lg font-bold leading-snug text-white transition-colors group-hover:text-brand-gold">
                           {post.title}
                         </h3>
-                        <p className="mt-2 line-clamp-2 text-sm text-brand-slate">{post.excerpt}</p>
-                        <div className="mt-3 flex items-center justify-between text-xs text-brand-slate">
-                          <span className="flex items-center gap-1">
-                            <Clock size={12} /> {post.readingTime} min read
+                        <p className="mb-4 line-clamp-2 flex-1 text-sm leading-relaxed text-brand-slate">
+                          {post.excerpt}
+                        </p>
+                        <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                          <span className="flex items-center gap-1.5 text-xs text-brand-slate">
+                            <Clock size={12} strokeWidth={2} />
+                            {post.readingTime} min read
                           </span>
-                          <span className="flex items-center gap-1 text-brand-crimson/60 transition-colors group-hover:text-brand-crimson">
-                            Read more <ChevronRight size={12} />
+                          <span className="flex items-center gap-1 text-xs font-semibold text-brand-gold transition-all group-hover:gap-2">
+                            Read more <ChevronRight size={12} strokeWidth={2.5} />
                           </span>
                         </div>
                       </div>
@@ -171,7 +181,7 @@ export default function BlogPage() {
 
             {/* Blog Grid */}
             {filtered.length === 0 ? (
-              <div className="rounded-3xl border border-white/8 py-24 text-center text-brand-slate">
+              <div className="rounded-3xl border border-white/8 bg-white/3 py-24 text-center text-brand-slate">
                 No articles found.
               </div>
             ) : (
@@ -182,54 +192,59 @@ export default function BlogPage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.04 }}
+                    className="h-full"
                   >
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="group block overflow-hidden rounded-3xl border border-white/8 bg-white/3 transition-all hover:border-brand-crimson/30 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-crimson/5"
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-all hover:border-brand-crimson/40 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-crimson/10"
                     >
                       {post.coverImage ? (
-                        <div className="relative h-44 overflow-hidden">
+                        <div className="relative h-48 w-full flex-shrink-0 overflow-hidden">
                           <img
                             src={post.coverImage}
                             alt={post.title}
-                            className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         </div>
                       ) : (
-                        <div className="flex h-44 items-center justify-center bg-gradient-to-br from-brand-maroon/30 to-brand-crimson/10">
+                        <div className="flex h-48 w-full flex-shrink-0 items-center justify-center bg-gradient-to-br from-brand-maroon/30 to-brand-crimson/10">
                           <TrendingUp size={40} className="text-brand-crimson/40" />
                         </div>
                       )}
 
-                      <div className="p-5">
-                        <div className="mb-2 flex items-center gap-2 text-[10px] text-brand-slate">
-                          <span className="rounded-full bg-white/5 px-2 py-0.5">
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] text-brand-slate">
+                          <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-medium uppercase tracking-wide">
                             {post.category.replace(/_/g, " ")}
                           </span>
-                          <span>·</span>
+                          <span>•</span>
                           <span>{fmt(post.publishedAt || post.createdAt)}</span>
                         </div>
 
-                        <h3 className="font-display text-base font-bold text-white transition-colors group-hover:text-brand-crimson">
+                        <h3 className="mb-2 font-display text-base font-bold leading-snug text-white transition-colors group-hover:text-brand-crimson">
                           {post.title}
                         </h3>
 
-                        <p className="mt-1.5 line-clamp-2 text-sm text-brand-slate">{post.excerpt}</p>
+                        <p className="mb-4 line-clamp-2 flex-1 text-sm leading-relaxed text-brand-slate">
+                          {post.excerpt}
+                        </p>
 
-                        <div className="mt-4 flex items-center justify-between text-xs text-brand-slate">
-                          <span className="flex items-center gap-1">
-                            <Clock size={12} /> {post.readingTime} min read
+                        <div className="flex items-center justify-between border-t border-white/5 pt-3 text-xs text-brand-slate">
+                          <span className="flex items-center gap-1.5">
+                            <Clock size={12} strokeWidth={2} />
+                            {post.readingTime} min read
                           </span>
-                          {post.tags.length > 0 && (
-                            <span className="flex items-center gap-1">
-                              <Tag size={10} /> {post.tags[0]}
+                          {post.tags && post.tags.length > 0 && (
+                            <span className="flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5">
+                              <Tag size={10} />
+                              {post.tags[0]}
                             </span>
                           )}
                         </div>
 
-                        <span className="mt-3 flex items-center gap-1 text-xs font-medium text-brand-crimson/60 transition-colors group-hover:text-brand-crimson">
-                          Read article <ChevronRight size={12} />
-                        </span>
+                        <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-brand-crimson/70 transition-colors group-hover:text-brand-crimson">
+                          Read article <ChevronRight size={12} strokeWidth={2.5} />
+                        </div>
                       </div>
                     </Link>
                   </motion.div>
