@@ -25,14 +25,22 @@ export default function BlogPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("ALL");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     Promise.all([getPublishedBlogs(0, 50), getFeaturedBlogs()]).then(([all, feat]) => {
       setBlogs(all);
       setFeatured(feat);
       setLoading(false);
+    }).catch(() => {
+      setLoading(false);
     });
-  }, []);
+  }, [mounted]);
 
   const filtered = blogs.filter((b) => {
     const matchSearch = !search || b.title.toLowerCase().includes(search.toLowerCase());

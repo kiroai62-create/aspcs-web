@@ -25,31 +25,43 @@ import toast from "react-hot-toast";
 export default function BlogPostPage() {
   const params = useParams();
   const router = useRouter();
-  const slug = params.slug as string;
+  const slug = params?.slug as string;
 
   const [post, setPost] = useState<BlogPost | null>(null);
   const [related, setRelated] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!slug) return;
-    setLoading(true);
-    Promise.all([getBlogBySlug(slug), getLatestBlogs(3)]).then(([p, r]) => {
-      if (!p) {
-        router.push("/blog");
-        return;
-      }
-      setPost(p);
-      setRelated(r.filter((b) => b.slug !== slug));
-      setLoading(false);
+    setMounted(true);
+  }, []);
 
-      // Increment view count (silent)
-      fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://aspcs-backend-production.up.railway.app/api/v1"}/blog/public/slug/${slug}/view`,
-        { method: "POST" }
-      ).catch(() => {});
-    });
-  }, [slug, router]);
+  useEffect(() => {
+    if (!slug || !mounted) return;
+    setLoading(true);
+    Promise.all([getBlogBySlug(slug), getLatestBlogs(3)])
+      .then(([p, r]) => {
+        if (!p) {
+          router.push("/blog");
+          return;
+        }
+        setPost(p);
+        setRelated(r.filter((b) => b.slug !== slug));
+        setLoading(false);
+
+        // Increment view count (silent)
+        if (typeof window !== "undefined") {
+          fetch(
+            `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://aspcs-backend-production.up.railway.app/api/v1"}/blog/public/slug/${slug}/view`,
+            { method: "POST" }
+          ).catch(() => {});
+        }
+      })
+      .catch(() => {
+        setLoading(false);
+        router.push("/blog");
+      });
+  }, [slug, router, mounted]);
 
   const fmt = (d: string) =>
     new Date(d).toLocaleDateString("en-IN", {
