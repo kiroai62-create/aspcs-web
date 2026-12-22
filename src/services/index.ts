@@ -132,3 +132,68 @@ export const cmsService = {
   getFaculty: () =>
     api.get<Faculty[]>("/cms/faculty"),
 };
+
+// ─── Blog ─────────────────────────────────────────────────────────────────
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  htmlContent?: string;
+  category: string;
+  author: { id: string; name: string; avatar?: string; role: string };
+  coverImage?: string;
+  tags: string[];
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  featured: boolean;
+  views: number;
+  readingTime: number;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+}
+
+export interface CreateBlogDTO {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  coverImage?: string;
+  tags: string[];
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  featured: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+}
+
+export const blogService = {
+  getAll: (params?: { page?: number; size?: number; category?: string; status?: string; featured?: boolean }) =>
+    api.get<PaginatedResponse<BlogPost>>("/blog", { params }),
+
+  getById: (id: string) =>
+    api.get<BlogPost>(`/blog/${id}`),
+
+  getBySlug: (slug: string) =>
+    api.get<BlogPost>(`/blog/slug/${slug}`),
+
+  create: (payload: CreateBlogDTO) =>
+    api.post<BlogPost>("/blog", payload),
+
+  update: (id: string, payload: Partial<CreateBlogDTO>) =>
+    api.put<BlogPost>(`/blog/${id}`, payload),
+
+  delete: (id: string) =>
+    api.delete<void>(`/blog/${id}`),
+
+  togglePublish: (id: string) =>
+    api.patch<BlogPost>(`/blog/${id}/toggle-publish`),
+
+  incrementViews: (id: string) =>
+    api.post<void>(`/blog/${id}/view`, {}),
+};

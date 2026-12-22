@@ -42,6 +42,7 @@ const navItems = [
   { label: "Class Teachers", href: "/admin/class-teachers", icon: GraduationCap,   roles: ["SUPER_ADMIN","ADMIN"] },
   { label: "Fees",           href: "/admin/fees",           icon: IndianRupee,     roles: ["SUPER_ADMIN","ADMIN","EDITOR"] },
   { label: "Notices",        href: "/admin/notices",        icon: Bell,            roles: ["SUPER_ADMIN","ADMIN","EDITOR"] },
+  { label: "Blog",           href: "/admin/blog",           icon: FileText,        roles: ["SUPER_ADMIN","ADMIN","EDITOR"] },
   { label: "Gallery",        href: "/admin/gallery",        icon: Images,          roles: ["SUPER_ADMIN","ADMIN","EDITOR"] },
   { label: "Admissions",     href: "/admin/admissions",     icon: GraduationCap,   roles: ["SUPER_ADMIN","ADMIN","EDITOR"] },
   { label: "Events",         href: "/admin/events",         icon: CalendarDays,    roles: ["SUPER_ADMIN","ADMIN","EDITOR"] },

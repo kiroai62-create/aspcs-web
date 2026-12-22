@@ -137,3 +137,57 @@ export async function getJobById(id: string): Promise<JobListing | null> {
     return (r?.data ?? raw) as JobListing;
   } catch { return null; }
 }
+
+// ─── Blog API ─────────────────────────────────────────────────────────────────
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  htmlContent?: string;
+  category: string;
+  author: { id: string; name: string; avatar?: string; role: string };
+  coverImage?: string;
+  tags: string[];
+  status: string;
+  featured: boolean;
+  views: number;
+  readingTime: number;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function getPublishedBlogs(page = 0, size = 12): Promise<BlogPost[]> {
+  try { return items<BlogPost>(await get<unknown>(`/blog/public?page=${page}&size=${size}`)); }
+  catch { return []; }
+}
+
+export async function getFeaturedBlogs(): Promise<BlogPost[]> {
+  try { return items<BlogPost>(await get<unknown>("/blog/public/featured")); }
+  catch { return []; }
+}
+
+export async function getLatestBlogs(limit = 5): Promise<BlogPost[]> {
+  try { return items<BlogPost>(await get<unknown>(`/blog/public/latest?limit=${limit}`)); }
+  catch { return []; }
+}
+
+export async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
+  try {
+    const raw = await get<unknown>(`/blog/public/slug/${slug}`);
+    const r = raw as Record<string, unknown>;
+    return (r?.data ?? raw) as BlogPost;
+  } catch { return null; }
+}
+
+export async function getBlogsByCategory(category: string, page = 0, size = 12): Promise<BlogPost[]> {
+  try { return items<BlogPost>(await get<unknown>(`/blog/public/category/${category}?page=${page}&size=${size}`)); }
+  catch { return []; }
+}
+
+export async function searchBlogs(query: string, page = 0, size = 12): Promise<BlogPost[]> {
+  try { return items<BlogPost>(await get<unknown>(`/blog/public/search?q=${encodeURIComponent(query)}&page=${page}&size=${size}`)); }
+  catch { return []; }
+}

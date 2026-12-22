@@ -235,6 +235,67 @@ export interface Faculty {
   isPublished: boolean;
 }
 
+// ─── Blog ─────────────────────────────────────────────────────────────────────
+export type BlogCategory =
+  | "SCHOOL_NEWS"
+  | "EDUCATION"
+  | "ACHIEVEMENTS"
+  | "TIPS_ADVICE"
+  | "ANNOUNCEMENTS"
+  | "EVENTS_HIGHLIGHTS"
+  | "ACADEMICS"
+  | "PARENTING";
+
+export type BlogStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
+export interface BlogAuthor {
+  id: string;
+  name: string;
+  avatar?: string;
+  role: string;
+  bio?: string;
+}
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  htmlContent?: string;
+  category: BlogCategory;
+  author: BlogAuthor;
+  coverImage?: string;
+  tags: string[];
+  status: BlogStatus;
+  featured: boolean;
+  views: number;
+  readingTime: number;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+}
+
+export interface CreateBlogDTO {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: BlogCategory;
+  coverImage?: string;
+  tags: string[];
+  status: BlogStatus;
+  featured: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+}
+
+export interface UpdateBlogDTO extends Partial<CreateBlogDTO> {}
+
 // ─── Navigation ───────────────────────────────────────────────────────────
 export interface NavItem {
   label: string;
